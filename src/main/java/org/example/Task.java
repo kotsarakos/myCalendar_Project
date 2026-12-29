@@ -768,6 +768,7 @@ public static void updateIcalStatus(String fileName,String oldStatus, String new
 
 
     public ArrayList<Task>DueTasks(){
+        dueTasks.clear(); // Rebuild the list, so tasks that were completed or became due move
 
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now();
@@ -779,6 +780,7 @@ public static void updateIcalStatus(String fileName,String oldStatus, String new
         return dueTasks;
     }
     public ArrayList<Task>ToDoTasks(){
+        toDoTasks.clear(); // Rebuild the list, so tasks that were completed or became due move
 
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now();

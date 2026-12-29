@@ -1,0 +1,6 @@
+# Maven build output
+target/
+# Editor settings
+.idea/
+.vscode/
+*.iml

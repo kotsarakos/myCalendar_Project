@@ -310,16 +310,18 @@ public class Event  {
          return icalContentBuilder.toString();
     }
 
-    static int tempEventsValid = 0;
-    static int tempTaskValid = 0;
 
     public static boolean IsValidIcal(String fileName) {
+        // Start from an empty calendar, so a newly loaded file replaces the previous one
+        events.clear();
+        Task.tasks.clear();
         try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
             String line = null;
             boolean endVcalendar = false;
 
             // Check if the first line of the iCalendar data is "BEGIN:VCALENDAR"
-            if (!reader.readLine().trim().equals("BEGIN:VCALENDAR")) {
+            String firstLine = reader.readLine();
+            if (firstLine == null || !firstLine.trim().equals("BEGIN:VCALENDAR")) { // An empty file is not valid
                 return false;
             }
 
@@ -349,6 +351,8 @@ public class Event  {
             }
 
             int tempEvents = 0;
+            int tempEventsValid = 0; // Counted again for every file, so a second file starts from zero
+            int tempTaskValid = 0;
 
             int tempTasks = 0;
 
@@ -429,7 +433,7 @@ public class Event  {
 
         int numberOfLines=0;
         // Read lines until "END:VEVENT" is encountered
-        while ((line = reader.readLine()) != "END:VEVENT" ) {
+        while ((line = reader.readLine()) != null) { // Stop at the end of the file; END:VEVENT returns inside the loop
             line = line.trim();
              Appointment newAppointment=new Appointment("","",null,null,null);
 
@@ -543,7 +547,7 @@ public class Event  {
 
          int numberOfLines=0;
          // Read lines until "END:VTODO" is encountered
-         while ((line = reader.readLine()) != "END:VTODO") {
+         while ((line = reader.readLine()) != null) { // Stop at the end of the file; END:VTODO returns inside the loop
 
              line = line.trim();
              Task newTask=new Task("","",null,null,"",null);
@@ -1322,6 +1326,7 @@ public class Event  {
     }
     // Method to get future events for the day
     public ArrayList<Event> FutureEventsDay() {
+        futureEventsDay.clear(); // Rebuild the list, so events that no longer fit drop out
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now();
         LocalDateTime endOfDay = teller.now().withHour(23).withMinute(59).withSecond(59).withNano(999999999);
@@ -1340,6 +1345,7 @@ public class Event  {
 
     // Method to get future events for the week
     public ArrayList<Event> FutureEventsWeek() {
+        futureEventsWeek.clear(); // Rebuild the list, so events that no longer fit drop out
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now();
         LocalDateTime endOfWeek = now.with(DayOfWeek.SUNDAY).withHour(23).withMinute(59).withSecond(59).withNano(999999999);
@@ -1359,6 +1365,7 @@ public class Event  {
 
     // Method to get future events for the month
     public ArrayList<Event> FutureEventsMonth() {
+        futureEventsMonth.clear(); // Rebuild the list, so events that no longer fit drop out
         LocalDate currentDate = LocalDate.now();
         int daysOfMonth = getDaysInMonth(currentDate);
 
@@ -1379,13 +1386,15 @@ public class Event  {
 
     // Method to get past events for the day
     public ArrayList<Event> PastEventsDay() {
+        PastEventsDay.clear(); // Rebuild the list, so events that no longer fit drop out
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now().truncatedTo(ChronoUnit.DAYS);
         LocalDateTime startOfDay = now.toLocalDate().atStartOfDay();
 
         // Loop through events to find those within the past day
         for (Event e : events) {
-            if (e.getDate().isBefore(now.plusDays(1)) && e.getDate().isAfter(startOfDay) && !PastEventsDay.contains(e)) {
+            // From the start of the day until now, like Past Week and Past Month
+            if (e.getDate().isBefore(teller.now()) && e.getDate().isAfter(startOfDay) && !PastEventsDay.contains(e)) {
                 PastEventsDay.add(e);
             }
         }
@@ -1394,6 +1403,7 @@ public class Event  {
 
     // Method to get past events for the week
     public ArrayList<Event> PastEventsWeek() {
+        PastEventsWeek.clear(); // Rebuild the list, so events that no longer fit drop out
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now().truncatedTo(ChronoUnit.MINUTES);
         LocalDateTime startOfWeek = now.with(DayOfWeek.MONDAY).withHour(0).withMinute(0).withSecond(0).withNano(0);
@@ -1414,6 +1424,7 @@ public class Event  {
     
     // Method to get past events for the month
     public ArrayList<Event> PastEventsMonth() {
+        PastEventsMonth.clear(); // Rebuild the list, so events that no longer fit drop out
         ArrayList<Event> pastEventsMonth = new ArrayList<>();
         TimeTeller teller = TimeService.getTeller();
         LocalDateTime now = teller.now();
