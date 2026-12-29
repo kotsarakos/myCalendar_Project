@@ -1,46 +1,139 @@
-# Εργασία: Υλοποίηση Ημερολογίου σε Java
+<img src="assets/banner.svg" width="100%" alt="myCalendar: a Java Swing calendar that reads and writes iCalendar files, lists upcoming appointments and tasks, and shows a reminder 30 minutes before each one">
 
-Αυτή η εργασία αποτελεί μια υλοποίηση ενός ημερολογίου με τη χρήση παραθυριακής εφαρμογής.
+<p align="center">
+  <br>
+  <img src="https://img.shields.io/badge/Java-17-0a0d1f?style=flat-square&logo=openjdk&logoColor=white&labelColor=0a0d1f&color=fb923c" alt="Java 17">
+  <img src="https://img.shields.io/badge/UI-Swing-0a0d1f?style=flat-square&labelColor=0a0d1f&color=6366f1" alt="Swing">
+  <img src="https://img.shields.io/badge/format-iCalendar_.ics-0a0d1f?style=flat-square&labelColor=0a0d1f&color=22d3ee" alt="iCalendar .ics">
+  <img src="https://img.shields.io/badge/build-Maven-0a0d1f?style=flat-square&logo=apachemaven&logoColor=c71a36&labelColor=0a0d1f&color=34d399" alt="Maven">
+</p>
 
-## Κλάσεις και Interface
+<p align="center">
+  <a href="#what-it-does"><b>What it does</b></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#building-and-running">Building and running</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#the-ics-format">The .ics format</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#how-its-built">How it's built</a>
+</p>
 
+<br>
 
+A desktop calendar in Java with a Swing interface. It keeps appointments and tasks in a standard iCalendar (`.ics`) file, the format Google Calendar, Outlook and Apple Calendar use, and pops up a reminder half an hour before each one. It was built as an object-oriented programming assignment at Harokopio University of Athens.
 
- - **Main**: Εκτέλεση του προγράμματος μαζί με τους απαραίτητους ελέγχους για τις επενθυμίσεις (alarms).
+<br>
 
-- **Event**: Υπερκλάση που έχει τα βασικά χαρακτηριστικά  τη δομή ενός γεγονότος καθώς και το χειρισμό ενός ical αρχείου(write, save, check valid file) .
+## What it does
 
-- **Appointment**: Υποκλάση της Event που κληρονομεί τα χαρακτηριστικά ενός γεγονότος και προσθέτει και τη διάρκεια (Duration) για ένα ραντεβού. Επίσης σε αυτή τη κλάση γίνεται προσθήκη ενός appointment στο ημερολόγιο με τη χρήση της αντίστοιχης μεθόδου. 
+| Menu | Options | What happens |
+|---|---|---|
+| **Files** | New, Load | Create an empty calendar file, or open an existing `.ics` file. A file is checked before it's loaded, and one that isn't valid is turned away |
+| **Add** | Task, Appointment | An **appointment** has a start and a duration. A **task** has a deadline and a status. Both are written straight to the file |
+| **Update** | Title, Date, Description, Duration, Deadline, Status | Change any field of an existing entry; the file is updated in place |
+| **Display** | Day, Week, Month | What's still coming up before the end of the day, week or month |
+| | Past Day, Past Week, Past Month | What already happened since the start of the day, week or month |
+| | To-Do, Due | Unfinished tasks whose deadline is ahead, or already past |
+| | All Events | Everything in the file |
 
-- **Task**: Υποκλάση της Event που κληρονομεί τα χαρακτηριστικά ενός γεγονότος και προσθέτει και τη προθεσμία (Deadline) για μια εργασία. Επίσης σε αυτή τη κλάση γίνεται προσθήκη ενός task στο ημερολόγιο με τη χρήση της αντίστοιχης μεθόδου. 
+**Reminders.** While the app is open, it checks the clock every second. Thirty minutes before an appointment starts, or before a task's deadline, it shows a reminder such as *You Have an EVENT at 18:00!*
 
-- **ListPanel**: Κλάση που κληρονομεί τη JPanel και χρησιμοποιείται για το χειρισμό των array lists και τη σωστή εμφάνιση τους (κουμπί display).
+<br>
 
-- **FramesManagement**: Κλάση που χειρίζεται όλα τα παράθυρα και τα αντίστοιχα κουμπιά.
+## Building and running
 
-- **TaskListPanel**: Αντίστοιχη με την ListPanel αλλά για τον χειρισμό των arraylists που αφορούν τις εργασίες (Due,ToDo).
+You need **JDK 17** or newer and **Maven**.
 
- - **ArrayListModel**: Κλάση που κληρονομεί την AbstractListModel και υποστηρίζει την λειτουργικότητα των ListPanel και TaskListPanel αντίστοιχα.
+```bash
+git clone https://github.com/kotsarakos/myCalendar_Project.git
+cd myCalendar_Project
 
+mvn package
+java -jar target/myCalendar-1.0-SNAPSHOT.jar
+```
 
+`mvn package` also copies the libraries the app needs to `target/lib/`. The jar looks for them in a `lib/` folder next to itself, so if you move it, move that folder with it.
 
+Then choose **Files → Load** and pick [`myCalendar.ics`](myCalendar.ics), a sample with one appointment and one task, or **Files → New** to start an empty calendar.
 
-## Οδηγίες Εκτέλεσης
+> [!NOTE]
+> The app reads the time through `gr.hua.dit.oop2:calendar`, a small library from the university's course, which Maven downloads from the course's GitLab package registry.
 
-Για να εκτελέσετε την εφαρμογή, ακολουθήστε τα παρακάτω βήματα:
+<br>
 
-1. Ανοίγουμε ένα τερματικό, και πηγαίνουμε στο φάκελο του project που περιέχει το αρχείο pom.xml
-2. Γράφουμε στο τερματικό την εντολή `mvn package` . Δημιουργείται το αρχείο jar .
-3. Έπειτα πηγαίνουμε στο φάκελο `target` που δημιουργήθηκε το αρχείο jar . 
-4. Γράφουμε στο τερματικό την εντολή `java -jar myCalendar-1.0-SNAPSHOT.jar ` για να εκτελέσουμε το πρόγραμμα .
+## The .ics format
 
-- **Στο φάκελο του project περιέχεται πέρα από το report και ένα δοκιμαστικό αρχείο τύπου ics.**
+A calendar file is plain text. Each appointment is a `VEVENT` and each task a `VTODO`, both with an alarm:
 
+```
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Office Holidays Ltd.//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+CLASS:PUBLIC
+DTSTAMP:20240125T180418Z
+DTSTART;VALUE=DATE:20240130T180000Z
+DURATION:PT2H2M
+SUMMARY:Meeting With The Team
+DESCRIPTION:Discuss About The Poject
+BEGIN:VALARM
+TRIGGER:PT0M
+ACTION:DISPLAY
+END:VALARM
+END:VEVENT
+END:VCALENDAR
+```
 
----
+| Line | Means |
+|---|---|
+| `DTSTAMP` | When the entry was created |
+| `DTSTART` | When the appointment starts, or when the task was set |
+| `DURATION` | How long an appointment lasts, in ISO 8601: `PT2H2M` is 2 hours and 2 minutes |
+| `DUE`, `STATUS` | A task's deadline, and whether it is `COMPLETED` |
+| `VALARM` | The alarm attached to the entry |
 
-Αυτό το README περιέχει μια σύντομη περιγραφή της εργασίας και ορισμένες οδηγίες για το πώς να χρησιμοποιήσετε τον κώδικα. Η έκδοση της γλώσσας java που γράφτηκε ο κώδικας είναι η 17 LTS.
+Before loading a file, the app checks its header, every entry and every alarm, and refuses a file that's incomplete or cut short.
 
-- **Authors:**
-- **Κωνσταντίνος Κωτσαράς (it2022050)**
+<br>
 
+## How it's built
+
+```mermaid
+classDiagram
+    Event <|-- Appointment
+    Event <|-- Task
+    class Event {
+        title, description, date, dateCreated
+        reads, validates and writes .ics files
+        lists by day, week and month
+    }
+    class Appointment {
+        duration
+        addAppointment()
+    }
+    class Task {
+        deadline, status
+        addTask()
+        DueTasks(), ToDoTasks()
+    }
+    FramesManagement --> Event : menus and dialogs
+    ListPanel --> ArrayListModel
+    TaskListPanel --> ArrayListModel
+```
+
+| Class | Role |
+|---|---|
+| [`Main`](src/main/java/org/example/Main.java) | Starts the window and the once-a-second reminder check |
+| [`Event`](src/main/java/org/example/Event.java) | The base of every entry: its fields, reading, checking and writing `.ics` files, and the day, week and month lists |
+| [`Appointment`](src/main/java/org/example/Appointment.java) | An event with a duration |
+| [`Task`](src/main/java/org/example/Task.java) | An event with a deadline and a status, and the To-Do and Due lists |
+| [`FramesManagement`](src/main/java/org/example/FramesManagement.java) | The window, its menus and every dialog |
+| [`ListPanel`](src/main/java/org/example/ListPanel.java), [`TaskListPanel`](src/main/java/org/example/TaskListPanel.java) | The panels that show a list of events or tasks |
+| [`ArrayListModel`](src/main/java/org/example/ArrayListModel.java) | Connects a Java list to a Swing list |
+
+<br>
+
+<p align="center">
+  <sub>Made by <a href="https://github.com/kotsarakos"><b>Konstantinos Kotsaras</b></a> · <a href="https://kotsaras.dev">kotsaras.dev</a></sub>
+</p>
